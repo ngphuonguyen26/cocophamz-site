@@ -1,0 +1,101 @@
+---
+import "../styles/global.css";
+interface Props {title: string; description?: string }
+const { title, description = "Fansite Hanni in Vietnam"} = Astro.props;
+const links = [
+    { href: "/", label: "Home"},
+    { href: "/about", label: "Overall"},
+    { href: "/career", label: "Career"},
+    { href: "/videos", label: "Video"}
+];
+
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+        try {
+            const saved = localStorage.getItem("theme");
+            const dark = saved
+            ? saved === "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch {}
+    </script>
+    <script>
+        const glow = document.getElementById("glow");
+        if (glow) {
+            let tx = window.innerWidth / 2, ty = window.innerHeight / 3;
+            let x = tx, y = ty;
+
+            window.addEventListener("mousemove", (e) => {
+            tx = e.clientX;
+            ty = e.clientY;
+            glow.style.opacity = "1";
+            });
+            document.addEventListener("mouseleave", () => (glow.style.opacity = "0"));
+
+            const loop = () => {
+            x += (tx - x) * 0.08; // 0.08 = độ trễ, nhỏ hơn thì đuổi theo chậm hơn
+            y += (ty - y) * 0.08;
+            glow.style.transform = `translate(${x}px, ${y}px)`;
+            requestAnimationFrame(loop);
+            };
+            loop();
+        }
+        const toggle = document.getElementById("theme-toggle");
+            toggle?.addEventListener("click", () => {
+            const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            document.documentElement.dataset.theme = next;
+            try { localStorage.setItem("theme", next); } catch {}
+            });
+    </script>
+</head>
+
+<body class="min-h-screen">
+    <div id="glow" aria-hidden="true"></div>
+    <header class="sticky top-0 z-20 px-4 pt-4">
+      <nav class="mx-auto flex max-w-5xl items-center justify-between rounded-full bg-surface/70 px-5 py-2 shadow-sm backdrop-blur">
+        <a href="/" class="font-extrabold text-magenta">HANNI</a>
+        <div class="flex items-center gap-1">
+            <ul class="flex gap-1 text-sm">
+            {links.map((l) => (
+                <li>
+                <a href={l.href} class="rounded-full px-3 py-1.5 hover:bg-pink-soft">
+                    {l.label}
+                </a>
+                </li>
+            ))}
+            </ul>
+            <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Đổi giao diện sáng/tối"
+            class="ml-2 grid h-9 w-9 place-items-center rounded-full hover:bg-pink-soft"
+            >
+            <span class="dark-hide">🌙</span>
+            <span class="light-hide">☀️</span>
+            </button>
+        </div>
+        </nav>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-4 py-10">
+      <slot />
+    </main>
+
+    <footer class="px-4 pb-10 text-center text-xs opacity-70">
+      Website là dự án phi lợi nhuận của CocophamzVN, không liên kết với Hanni hay công ty quản lý.
+    </footer>
+  </body>
+</html>

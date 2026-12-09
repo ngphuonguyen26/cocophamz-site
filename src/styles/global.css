@@ -1,1 +1,72 @@
 @import "tailwindcss";
+
+@theme {
+    --color-pink-bg: #fff0f8;
+  --color-pink-soft: #ffd6ee;
+  --color-pink-main: #ff6ec7;
+  --color-magenta: #ff00cc;
+  --color-lavender: #c9a7ff;
+  --color-ink: #3a1030;
+  --color-surface: #ffffff;
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+
+:root {
+    --glow-1: rgba(255, 110, 199, 0.28);
+    --glow-2: rgba(201, 167, 255, 0.14);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-pink-bg: #14070f;
+    --color-pink-soft: #2e1428;
+  --color-pink-main: #ff6ec7;
+  --color-magenta: #ff4de0;
+  --color-lavender: #b48cff;
+  --color-ink: #ffe9f6;
+  --color-surface: #24101f;
+  --glow-1: rgba(255, 0, 204, 0.35);
+  --glow-2: rgba(150, 100, 255, 0.2);
+}
+
+:root[data-theme="dark"] .dark-hide,
+:root:not([data-theme="dark"]) .light-hide { display: none; }
+
+html {
+  background-color: var(--color-pink-bg);
+  transition: background-color 0.3s ease;
+}
+
+body {
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  transition: color 0.3s ease;
+}
+
+#glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 600px;
+  height: 600px;
+  margin: -300px 0 0 -300px; /* căn tâm quầng sáng vào con trỏ */
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--glow-1) 0%,
+    var(--glow-2) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  will-change: transform;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  #glow { display: none; }
+}
+
