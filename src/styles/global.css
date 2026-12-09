@@ -70,3 +70,6 @@ body {
   #glow { display: none; }
 }
 
+.prose-content a { color: var(--color-magenta); text-decoration: underline; }
+.prose-content strong { font-weight: 700; }
+.prose-content ul { list-style: disc; padding-left: 1.25rem; }
