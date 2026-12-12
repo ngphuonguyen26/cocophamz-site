@@ -1,0 +1,22 @@
+---
+// Hình trang trí dễ thương, tô màu bằng class text-* của Tailwind
+interface Props {
+  kind: "heart" | "star" | "sparkle" | "plus" | "flower";
+  class?: string;
+  style?: string;
+}
+const { kind, class: cls = "", style } = Astro.props;
+---
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class={cls}>
+  {kind === "heart" && <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2 0 3.5 1 5.3 3 1.8-2 3.3-3 5.3-3 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z" />}
+  {kind === "star" && <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z" />}
+  {kind === "sparkle" && <path d="M12 1c.8 5.6 5.4 10.2 11 11-5.6.8-10.2 5.4-11 11-.8-5.6-5.4-10.2-11-11C6.6 11.2 11.2 6.6 12 1z" />}
+  {kind === "plus" && <path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" />}
+  {kind === "flower" && (
+    <>
+      <circle cx="12" cy="5.5" r="4.5" /><circle cx="18.2" cy="10" r="4.5" /><circle cx="15.8" cy="17.3" r="4.5" />
+      <circle cx="8.2" cy="17.3" r="4.5" /><circle cx="5.8" cy="10" r="4.5" />
+      <circle cx="12" cy="12" r="3" fill="var(--color-surface)" />
+    </>
+  )}
+</svg>

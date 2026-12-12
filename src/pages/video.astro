@@ -1,18 +1,63 @@
-
 ---
 import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import FilterBar from "../components/FilterBar.astro";
+import { getCollection } from "astro:content";
+import { fmt } from "../lib/format";
+
+const labels = { mv: "MV", cover: "Cover", show: "Show", fancam: "Fancam", vlog: "Vlog", radio: "Radio" } as const;
+const order = Object.keys(labels);
+const files = await getCollection("videos");
+const items = files
+  .flatMap((f) => f.data.items)
+  .sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || (b.date?.valueOf() ?? 0) - (a.date?.valueOf() ?? 0));
+const options = Object.entries(labels)
+  .filter(([k]) => items.some((i) => i.type === k))
+  .map(([value, label]) => ({ value, label }));
 ---
+<Layout title="Video | Hanni Fansite" description="Fancam, source video, show và radio của Hanni">
+  <PageHeader title="Video" intro="Fancam, source video, show và radio. Bấm vào ảnh bìa để xem ngay tại đây, video được tải từ YouTube." />
 
-<Layout title="Video">
-  <section class="rounded-[2rem] bg-surface/40 p-10 backdrop-blur-sm md:p-16">
-
-    <div class="mt-6 max-w-3xl space-y-5 text-lg leading-relaxed">
-      <p>
-        Tổng hợp Fancam, Source Video, Show, Radio
-        Đang thực hiện...
-      </p>
-
-      
-    </div>
-  </section>
+  {items.length === 0 ? (
+    <p class="card p-8">Chưa có video nào. Thêm video vào <code>src/content/videos/</code>.</p>
+  ) : (
+    <>
+      <FilterBar options={options} target="#video-grid" />
+      <ul id="video-grid" class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((v) => (
+          <li data-type={v.type} class="card overflow-hidden">
+            <button type="button" class="video-play group relative block aspect-video w-full bg-black" data-id={v.youtubeId} aria-label={`Phát: ${v.title}`}>
+              <img src={`https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`} alt="" loading="lazy" class="h-full w-full object-cover" />
+              <span class="absolute inset-0 grid place-items-center">
+                <span class="grid h-14 w-14 place-items-center rounded-full bg-magenta text-xl text-white shadow-lg transition-transform group-hover:scale-110">▶</span>
+              </span>
+            </button>
+            <div class="p-4">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="chip !px-3 !py-1">{labels[v.type]}</span>
+                {v.date && <time class="opacity-70">{fmt(v.date)}</time>}
+              </div>
+              <h2 class="mt-2 font-bold">{v.title}</h2>
+              {v.note && <p class="mt-1 text-sm opacity-80">{v.note}</p>}
+              <a href={`https://youtu.be/${v.youtubeId}`} target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-xs font-semibold text-magenta hover:underline">Xem trên YouTube ↗</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
 </Layout>
+
+<script>
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".video-play");
+    if (!btn) return;
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.id}?autoplay=1`;
+    iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    iframe.allowFullscreen = true;
+    iframe.title = btn.getAttribute("aria-label") ?? "YouTube video";
+    iframe.className = "aspect-video w-full";
+    btn.replaceWith(iframe);
+  });
+</script>

@@ -1,10 +1,96 @@
 ---
 import Layout from "../layouts/Layout.astro";
----
+import Sticker from "../components/Sticker.astro";
+import { Image } from "astro:assets";
 
+// Ảnh đặt trong src/assets/home/ (hero.jpg, photo1.jpg...). Thiếu ảnh thì trang vẫn chạy bình thường.
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/home/*.{jpg,jpeg,png,webp}", { eager: true });
+const find = (base: string) =>
+  Object.entries(files).find(([k]) => k.split("/").pop()!.replace(/\.\w+$/, "") === base)?.[1].default;
+
+const hero = find("hero");
+const polaroids = [
+  { base: "photo1", caption: "Ghi chú ảnh 1", credit: "Nguồn/credit", rot: "-4deg" },
+  { base: "photo2", caption: "Ghi chú ảnh 2", credit: "Nguồn/credit", rot: "3deg" },
+  { base: "photo3", caption: "Ghi chú ảnh 3", credit: "Nguồn/credit", rot: "-2deg" },
+]
+  .map((p) => ({ ...p, img: find(p.base) }))
+  .filter((p) => p.img);
+
+const tiles = [
+  { href: "/career", title: "Career", text: "Dòng thời gian từ ngày ra mắt đến nay.", sticker: "star", tint: "var(--color-pink-main)" },
+  { href: "/video", title: "Video", text: "MV, cover, show và fancam.", sticker: "sparkle", tint: "var(--color-lavender)" },
+  { href: "/trans", title: "Trans", text: "Bản dịch bài hát, phát biểu, phỏng vấn.", sticker: "heart", tint: "var(--color-magenta)" },
+  { href: "/playlist", title: "Playlist", text: "Những bài hát Hanni chia sẻ.", sticker: "flower", tint: "var(--color-lavender)" },
+  { href: "/project", title: "Project", text: "Birthday project, LED, thiện nguyện của fan.", sticker: "heart", tint: "var(--color-pink-main)" },
+  { href: "/quiz", title: "Hanni's Quiz", text: "Bạn biết được bao nhiêu về Hanni?", sticker: "plus", tint: "var(--color-magenta)" },
+] as const;
+---
 <Layout title="Hanni Vietnam Fansite">
-	<section class="rounded-[2rem] bg-surface/40 p-10 backdrop-blur-sm md:p-16">
-		<h1  class="text-6xl font-extrabold tracking-tight text-magenta md:text-8xl">HANNI</h1>
-		<p  class="mt-4 max-w-xl text-lg">A place for journey, video, translation and interesting facts about Hanni.</p>
-	</section>
+  <section class="card relative overflow-hidden p-8 md:p-14">
+    <Sticker kind="sparkle" class="float absolute right-[46%] top-6 hidden h-8 w-8 text-lavender md:block" />
+    <Sticker kind="plus" class="float float-slow absolute bottom-8 left-8 h-6 w-6 text-pink-main" />
+
+    <div class="grid items-center gap-10 md:grid-cols-[1.15fr_1fr]">
+      <div>
+        <span class="chip">Cocophamz Việt Nam Fansite</span>
+        <h1 class="mt-4 font-display text-7xl font-extrabold leading-none tracking-tight text-magenta md:text-9xl">HANNI</h1>
+        <p class="mt-5 max-w-md text-lg">
+          Nơi tổng hợp hành trình, video, bản dịch và những điều thú vị về Hanni, dành cho các Bunnies Việt Nam.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="/career" class="chip !px-5 !py-2.5 no-underline" aria-pressed="true">Xem hành trình</a>
+          <a href="/about" class="chip !px-5 !py-2.5 no-underline">Về Hanni</a>
+        </div>
+      </div>
+
+      <div class="relative mx-auto aspect-square w-full max-w-sm">
+        <div class="absolute inset-0 rounded-full border-2 border-dashed border-pink-main"></div>
+        <div class="absolute inset-4 overflow-hidden rounded-full bg-pink-soft shadow-lg">
+          {hero ? (
+            <Image src={hero} alt="Hanni" width={640} height={640} format="webp" quality={80} loading="eager" class="h-full w-full object-cover" />
+          ) : (
+            <div class="grid h-full w-full place-items-center bg-gradient-to-br from-pink-main to-lavender font-display text-8xl font-extrabold text-white">H</div>
+          )}
+        </div>
+        <Sticker kind="heart" class="float absolute -right-1 top-4 h-14 w-14 text-magenta" />
+        <Sticker kind="star" class="float float-slow absolute -left-2 bottom-10 h-12 w-12 text-lavender" />
+        <Sticker kind="flower" class="float absolute bottom-0 right-8 h-10 w-10 text-pink-main" />
+      </div>
+    </div>
+  </section>
+
+  {polaroids.length > 0 && (
+    <section class="mt-10">
+      <h2 class="font-display text-3xl font-extrabold text-magenta">Góc ảnh nhỏ</h2>
+      <ul class="mt-5 grid grid-cols-2 gap-6 sm:grid-cols-3">
+        {polaroids.map((p) => (
+          <li>
+            <figure class="polaroid" style={`--r:${p.rot}`}>
+              <Image src={p.img!} alt={p.caption} width={480} height={600} format="webp" quality={75} loading="lazy" class="aspect-[4/5] w-full rounded-lg object-cover" />
+              <figcaption class="px-1 py-3 text-center text-xs">
+                <span class="font-semibold">{p.caption}</span>
+                <span class="block opacity-60">Ảnh: {p.credit}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="mt-10">
+    <h2 class="font-display text-3xl font-extrabold text-magenta">Khám phá</h2>
+    <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {tiles.map((t) => (
+        <li>
+          <a href={t.href} class="card tile tile-tint relative block h-full overflow-hidden p-7 no-underline" style={`--tint:${t.tint}`}>
+            <Sticker kind={t.sticker} class="absolute -right-3 -top-3 h-20 w-20 opacity-30" style={`color:${t.tint}`} />
+            <h3 class="relative font-display text-2xl font-extrabold">{t.title}</h3>
+            <p class="relative mt-2 opacity-80">{t.text}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Layout>

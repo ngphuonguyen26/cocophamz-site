@@ -1,0 +1,124 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import FilterBar from "../components/FilterBar.astro";
+import { getCollection } from "astro:content";
+import { fmt } from "../lib/format";
+
+const files = await getCollection("projects");
+const items = files.flatMap((f) => f.data.items).sort((a, b) => b.year - a.year);
+const years = [...new Set(items.map((i) => i.year))];
+const options = years.map((y) => ({ value: String(y), label: String(y) }));
+
+const dateText = (d?: Date, end?: Date, time?: string) =>
+  [d && fmt(d) + (end ? ` - ${fmt(end)}` : ""), time].filter(Boolean).join(", ");
+---
+<Layout title="Project | Hanni Fansite" description="Tổng hợp các Birthday Project của fan dành cho Hanni: party, LED, photobooth, thiện nguyện">
+  <PageHeader
+    title="Project"
+    intro="Những Birthday Project fan đã thực hiện vì Hanni qua từng năm: birthday party, LED, photobooth và các hoạt động thiện nguyện. Bấm vào từng project để xem chi tiết."
+  />
+
+  {items.length === 0 ? (
+    <p class="card p-8">Chưa có project nào. Thêm vào <code>src/content/projects/</code>.</p>
+  ) : (
+    <>
+      <FilterBar options={options} target="#project-list" />
+      <ul id="project-list" class="mt-6 space-y-4">
+        {items.map((p, idx) => (
+          <li data-type={String(p.year)}>
+            <details class="card p-6" open={idx === 0}>
+              <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="chip !px-3 !py-1 text-xs">{p.year}</span>
+                  <span class="text-lg font-bold">{p.name}</span>
+                </div>
+                <p class="mt-2 flex flex-wrap gap-x-4 text-xs opacity-70">
+                  {p.parties.length > 0 && <span>Birthday party</span>}
+                  {p.led.length > 0 && <span>LED</span>}
+                  {p.photobooth.length > 0 && <span>Photobooth</span>}
+                  {p.ads.length > 0 && <span>Ads</span>}
+                  {p.charity.length > 0 && <span>Thiện nguyện ({p.charity.length})</span>}
+                </p>
+              </summary>
+
+              {p.summary && <p class="mt-4">{p.summary}</p>}
+              {p.organizers.length > 0 && (
+                <p class="mt-2 text-sm opacity-80">Thực hiện: {p.organizers.join(", ")}</p>
+              )}
+
+              {p.parties.length > 0 && (
+                <section class="mt-6">
+                  <h3 class="font-bold text-magenta">Birthday party</h3>
+                  <ul class="mt-2 divide-y divide-pink-soft">
+                    {p.parties.map((pt) => (
+                      <li class="py-3 text-sm">
+                        <p class="font-semibold">{[pt.city, pt.venue].filter(Boolean).join(" - ") || "Chưa cập nhật"}</p>
+                        {pt.address && <p class="opacity-80">{pt.address}</p>}
+                        {dateText(pt.date, pt.dateEnd, pt.time) && <p class="opacity-80">{dateText(pt.date, pt.dateEnd, pt.time)}</p>}
+                        {pt.organizer && <p class="opacity-80">Tổ chức: {pt.organizer}</p>}
+                        {pt.details && <p class="opacity-80">{pt.details}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {[["LED", p.led], ["Photobooth", p.photobooth]].map(([label, list]) =>
+                (list as typeof p.led).length > 0 && (
+                  <section class="mt-6">
+                    <h3 class="font-bold text-magenta">{label as string}</h3>
+                    <ul class="mt-2 space-y-1 text-sm">
+                      {(list as typeof p.led).map((l) => (
+                        <li>
+                          {[l.city, l.location].filter(Boolean).join(" - ") || "Chưa cập nhật địa điểm"}
+                          {l.details && <span class="opacity-70">{` (${l.details})`}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )
+              )}
+
+              {p.ads.length > 0 && (
+                <section class="mt-6">
+                  <h3 class="font-bold text-magenta">Ads</h3>
+                  <ul class="mt-2 space-y-1 text-sm">
+                    {p.ads.map((a) => (
+                      <li>
+                        {a.url ? <a href={a.url} target="_blank" rel="noopener noreferrer" class="underline">{a.platform}</a> : a.platform}
+                        {a.details && <span class="opacity-70">{` - ${a.details}`}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {p.charity.length > 0 && (
+                <section class="mt-6">
+                  <h3 class="font-bold text-magenta">Thiện nguyện</h3>
+                  <ul class="mt-2 divide-y divide-pink-soft">
+                    {p.charity.map((c) => (
+                      <li class="py-3 text-sm">
+                        <p class="font-semibold">{c.title}</p>
+                        {c.organization && <p class="opacity-80">{c.organization}</p>}
+                        {c.amount && <p class="mt-1 inline-block rounded-full bg-pink-soft px-3 py-0.5 text-xs font-semibold">{c.amount}</p>}
+                        {c.note && <p class="opacity-80">{c.note}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {p.sourceUrl && (
+                <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" class="mt-6 inline-block text-xs font-semibold text-magenta hover:underline">
+                  Nguồn: {p.sourceLabel ?? "link"} ↗
+                </a>
+              )}
+            </details>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</Layout>

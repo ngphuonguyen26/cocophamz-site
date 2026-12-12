@@ -1,17 +1,9 @@
 ---
 import "../styles/global.css";
-interface Props {title: string; description?: string }
-const { title, description = "Fansite Hanni in Vietnam"} = Astro.props;
-const links = [
-    { href: "/", label: "Home"},
-    { href: "/about", label: "About"},
-    { href: "/career", label: "Career"},
-    { href: "/video", label: "Video"},
-    { href: "/trans", label: "Trans"},
-    { href: "/playlist", label: "Playlist"},
-    { href: "/quiz", label: "Hanni's Quiz"},
-];
-
+import Footer from "../components/Footer.astro";
+import { links } from "../lib/nav";
+interface Props { title: string; description?: string }
+const { title, description = "Fansite Hanni in Vietnam" } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="vi">
@@ -23,7 +15,7 @@ const links = [
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Baloo+2:wght@700;800&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
@@ -65,7 +57,7 @@ const links = [
     </script>
 </head>
 
-<body class="min-h-screen">
+<body class="flex min-h-screen flex-col">
     <div id="glow" aria-hidden="true"></div>
     <header class="sticky top-0 z-20 px-4 pt-4">
       <nav class="mx-auto flex max-w-5xl items-center justify-between rounded-full bg-surface/70 px-5 py-2 shadow-sm backdrop-blur">
@@ -93,12 +85,10 @@ const links = [
         </nav>
     </header>
 
-    <main class="mx-auto max-w-5xl px-4 py-10">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
       <slot />
     </main>
 
-    <footer class="px-4 pb-10 text-center text-xs opacity-70">
-      Website là dự án phi lợi nhuận của CocophamzVN, không liên kết với Hanni hay công ty quản lý.
-    </footer>
+    <Footer />
   </body>
 </html>

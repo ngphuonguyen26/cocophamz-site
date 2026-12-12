@@ -9,6 +9,7 @@
   --color-ink: #3a1030;
   --color-surface: #ffffff;
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-display: "Baloo 2", "Be Vietnam Pro", system-ui, sans-serif;
 }
 
 
@@ -118,3 +119,25 @@ button.chip { cursor: pointer; }
 .opt[data-state="wrong"]::after { content: " ✗"; }
 
 :focus-visible { outline: 2px solid var(--color-magenta); outline-offset: 2px; }
+
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(6deg); }
+}
+.float { animation: float 6s ease-in-out infinite; }
+.float-slow { animation-duration: 9s; animation-delay: -3s; }
+@media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+
+.polaroid {
+  background: #fff;
+  padding: 0.6rem 0.6rem 0;
+  border-radius: 1rem;
+  box-shadow: 0 6px 18px rgb(255 0 204 / 0.15);
+  transform: rotate(var(--r, 0deg));
+  transition: transform 0.25s ease;
+}
+.polaroid:hover { transform: rotate(0deg) scale(1.04); }
+.polaroid figcaption { color: #3a1030; }
+
+.tile-tint { background: color-mix(in srgb, var(--tint, var(--color-pink-soft)) 30%, var(--color-surface)); }

@@ -1,12 +1,19 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import PageHeader from "../components/PageHeader.astro";
+import { getCollection } from "astro:content";
+import { fmt } from "../lib/format";
+
 const facts = [
   ["Tên", "Hanni Pham (Phạm Ngọc Hân)"],
   ["Quốc tịch", "Việt Nam - Úc"],
   ["Nhóm", "NewJeans"],
   ["Ra mắt", "Tháng 7/2022"],
 ];
+
+const charity = (await getCollection("charity"))
+  .flatMap((f) => f.data.items)
+  .sort((a, b) => (b.date?.valueOf() ?? 0) - (a.date?.valueOf() ?? 0));
 ---
 <Layout title="About Hanni">
   <PageHeader title="About" intro="Vài nét về Hanni." />
@@ -43,4 +50,29 @@ const facts = [
       </dl>
     </aside>
   </div>
+
+  {charity.length > 0 && (
+    <section class="card mt-6 p-8 md:p-10">
+      <h2 class="text-2xl font-extrabold text-magenta">Hoạt động ủng hộ tổ chức</h2>
+      <p class="mt-2 max-w-2xl opacity-80">Các tổ chức thiện nguyện gắn với những món đồ của Hanni.</p>
+
+      <ul class="mt-6 divide-y divide-pink-soft">
+        {charity.map((c) => (
+          <li class="py-5 first:pt-0 last:pb-0">
+            <div class="flex flex-wrap items-baseline gap-x-3">
+              <h3 class="text-lg font-bold">{c.title}</h3>
+              {(c.dateText || c.date) && <time class="ml-auto text-xs opacity-70">{c.dateText ?? fmt(c.date!)}</time>}
+            </div>
+            <p class="text-sm font-semibold text-magenta">{c.organization}</p>
+            <p class="mt-2 max-w-prose whitespace-pre-line text-sm leading-relaxed">{c.description}</p>
+            {c.sourceUrl && (
+              <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-xs font-semibold text-magenta hover:underline">
+                Nguồn: {c.sourceLabel ?? "link"} ↗
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Layout>

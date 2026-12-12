@@ -29,7 +29,7 @@ const videos = defineCollection({
       z.object({
         youtubeId: z.string(),
         title: z.string(),
-        type: z.enum(["fancam", "source", "show", "radio"]),
+        type: z.enum(["mv", "cover", "show", "fancam", "vlog", "radio"]),
         date: z.coerce.date().optional(),
         note: z.string().optional(),
       })
@@ -87,4 +87,81 @@ const quiz = defineCollection({
   }),
 });
 
-export const collections = { career, videos, playlist, trans, quiz };
+const place = z.object({
+  city: z.string().optional(),
+  location: z.string().optional(),
+  details: z.string().optional(),
+});
+
+const projects = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
+  schema: z.object({
+    title: z.string(),
+    items: z.array(
+      z.object({
+        year: z.number().int(),
+        name: z.string(), // tên chủ đề của project
+        organizers: z.array(z.string()).default([]),
+        summary: z.string().optional(),
+        led: z.array(place).default([]),
+        photobooth: z.array(place).default([]),
+        ads: z
+          .array(
+            z.object({
+              platform: z.string(), // vd: "Instagram"
+              details: z.string().optional(),
+              url: z.string().url().optional(),
+            })
+          )
+          .default([]),
+        parties: z
+          .array(
+            z.object({
+              city: z.string().optional(),
+              venue: z.string().optional(),
+              address: z.string().optional(),
+              date: z.coerce.date().optional(),
+              dateEnd: z.coerce.date().optional(),
+              time: z.string().optional(),
+              organizer: z.string().optional(),
+              details: z.string().optional(),
+            })
+          )
+          .default([]),
+        charity: z
+          .array(
+            z.object({
+              title: z.string(),
+              organization: z.string().optional(),
+              amount: z.string().optional(), // ghi nguyên văn, vd: "15 triệu đồng"
+              note: z.string().optional(),
+            })
+          )
+          .default([]),
+        sourceUrl: z.string().url().optional(),
+        sourceLabel: z.string().optional(),
+      })
+    ),
+  }),
+});
+
+// Hoạt động ủng hộ tổ chức do chính Hanni thực hiện (hiện ở trang About)
+const charity = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/charity" }),
+  schema: z.object({
+    title: z.string(),
+    items: z.array(
+      z.object({
+        title: z.string(),
+        organization: z.string(),
+        date: z.coerce.date().optional(),
+        dateText: z.string().optional(), // dùng khi chỉ biết tháng/năm, vd: "Tháng 5/2023"
+        description: z.string(),
+        sourceUrl: z.string().url().optional(),
+        sourceLabel: z.string().optional(),
+      })
+    ),
+  }),
+});
+
+export const collections = { career, videos, playlist, trans, quiz, projects, charity };

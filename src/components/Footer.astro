@@ -1,0 +1,57 @@
+---
+import { links } from "../lib/nav";
+
+const explore = links.filter((l) => l.href !== "/about");
+
+// Điền link thật vào đây, mục nào để trống sẽ tự ẩn
+const social = [
+  { label: "Facebook", href: "" },
+  { label: "Instagram", href: "" },
+  { label: "X", href: "" },
+].filter((s) => s.href);
+
+const year = new Date().getFullYear();
+---
+<footer class="border-t border-pink-soft bg-surface/80 backdrop-blur">
+  <div class="mx-auto grid max-w-5xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div>
+      <a href="/" class="text-3xl font-extrabold text-magenta">HANNI</a>
+      <p class="mt-3 max-w-xs text-sm opacity-80">
+        Fansite tiếng Việt tổng hợp hành trình, video, bản dịch và những điều thú vị về Hanni.
+      </p>
+    </div>
+
+    <nav aria-label="Explore">
+      <h2 class="text-sm font-bold">Explore</h2>
+      <ul class="mt-4 space-y-2 text-sm">
+        {explore.map((l) => (
+          <li>
+            <a href={l.href} class="opacity-80 hover:text-magenta hover:opacity-100">{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav aria-label="Information">
+      <h2 class="text-sm font-bold">Information</h2>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li>
+          <a href="/about" class="opacity-80 hover:text-magenta hover:opacity-100">About</a>
+        </li>
+        {social.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noopener noreferrer" class="opacity-80 hover:text-magenta hover:opacity-100">
+              {s.label} ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+
+  <div class="border-t border-pink-soft">
+    <p class="mx-auto max-w-5xl px-4 py-5 text-xs opacity-70">
+      © {year} CocophamzVN. Website là dự án phi lợi nhuận, không liên kết với Hanni hay công ty quản lý.
+    </p>
+  </div>
+</footer>
