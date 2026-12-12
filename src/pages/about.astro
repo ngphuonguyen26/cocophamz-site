@@ -1,0 +1,46 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+const facts = [
+  ["Tên", "Hanni Pham (Phạm Ngọc Hân)"],
+  ["Quốc tịch", "Việt Nam - Úc"],
+  ["Nhóm", "NewJeans"],
+  ["Ra mắt", "Tháng 7/2022"],
+];
+---
+<Layout title="About Hanni">
+  <PageHeader title="About" intro="Vài nét về Hanni." />
+  <div class="grid gap-6 md:grid-cols-[1fr_18rem]">
+    <section class="card space-y-5 p-8 text-lg leading-relaxed md:p-10">
+      <p>
+        HANNI (Hanni Pham/Phạm Ngọc Hân) là nữ ca sĩ người Việt Nam – Úc và là thành viên của nhóm nhạc
+        NewJeans. Cô được biết đến với màu giọng đặc trưng, khả năng truyền tải cảm xúc qua âm nhạc cùng
+        phong thái biểu diễn đầy cuốn hút.
+      </p>
+      <p>
+        Kể từ khi ra mắt cùng NewJeans vào tháng 7 năm 2022, Hanni đã không ngừng thu hút sự chú ý của
+        khán giả trên toàn thế giới nhờ sự linh hoạt trong âm nhạc và nét duyên dáng tự nhiên.
+      </p>
+      <p>
+        Bên cạnh các hoạt động âm nhạc, Hanni còn từng bước khẳng định dấu ấn của mình trong lĩnh vực
+        thời trang và làm đẹp quốc tế.
+      </p>
+      <p>
+        Với nguồn gốc Việt Nam và quá trình trưởng thành tại Úc, Hanni mang trong mình dấu ấn văn hóa đa
+        dạng trên hành trình hoạt động nghệ thuật quốc tế.
+      </p>
+    </section>
+
+    <aside class="card h-fit p-7">
+      <h2 class="font-extrabold text-magenta">Thông tin nhanh</h2>
+      <dl class="mt-4 space-y-4">
+        {facts.map(([k, v]) => (
+          <div>
+            <dt class="text-xs opacity-70">{k}</dt>
+            <dd class="font-semibold">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  </div>
+</Layout>

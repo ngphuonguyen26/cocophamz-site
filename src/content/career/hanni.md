@@ -112,4 +112,10 @@ events:
   - type: "magazine"
     title: "W Korea – Gucci Fall 2023"
     description: "Xuất hiện trên W Korea trong ấn phẩm Gucci Fall 2023 (digital)."
+
+  - 
+    type: "release"
+    title: "COMING SOON 📣"
+    description: "Debut solo"
+
 ---

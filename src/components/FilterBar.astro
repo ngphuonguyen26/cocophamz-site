@@ -1,0 +1,24 @@
+---
+interface Props { options: { value: string; label: string }[]; target: string }
+const { options, target } = Astro.props;
+---
+<div class="flex flex-wrap gap-2" data-filter data-target={target} role="group" aria-label="Lọc theo loại">
+  <button type="button" class="chip" aria-pressed="true" data-value="all">Tất cả</button>
+  {options.map((o) => (
+    <button type="button" class="chip" aria-pressed="false" data-value={o.value}>{o.label}</button>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-filter]").forEach((bar) => {
+    const items = document.querySelectorAll<HTMLElement>(`${bar.dataset.target} [data-type]`);
+    bar.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-value]");
+      if (!btn) return;
+      bar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      items.forEach((el) => {
+        el.hidden = btn.dataset.value !== "all" && el.dataset.type !== btn.dataset.value;
+      });
+    });
+  });
+</script>

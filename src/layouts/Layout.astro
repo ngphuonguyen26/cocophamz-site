@@ -4,14 +4,17 @@ interface Props {title: string; description?: string }
 const { title, description = "Fansite Hanni in Vietnam"} = Astro.props;
 const links = [
     { href: "/", label: "Home"},
-    { href: "/about", label: "Overall"},
+    { href: "/about", label: "About"},
     { href: "/career", label: "Career"},
-    { href: "/videos", label: "Video"}
+    { href: "/video", label: "Video"},
+    { href: "/trans", label: "Trans"},
+    { href: "/playlist", label: "Playlist"},
+    { href: "/quiz", label: "Hanni's Quiz"},
 ];
 
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

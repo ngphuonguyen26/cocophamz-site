@@ -73,3 +73,48 @@ body {
 .prose-content a { color: var(--color-magenta); text-decoration: underline; }
 .prose-content strong { font-weight: 700; }
 .prose-content ul { list-style: disc; padding-left: 1.25rem; }
+
+
+/* ===== Dán vào CUỐI global.css ===== */
+
+.card {
+  border-radius: 2rem;
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+a.tile { transition: transform 0.2s ease, background-color 0.2s ease; }
+a.tile:hover { transform: translateY(-3px); background: color-mix(in srgb, var(--color-pink-soft) 70%, transparent); }
+
+.chip {
+  display: inline-block;
+  border-radius: 9999px;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--color-pink-soft);
+  transition: background-color 0.2s, color 0.2s;
+}
+button.chip { cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--color-magenta); color: #fff; }
+:root[data-theme="dark"] .chip[aria-pressed="true"] { color: #14070f; }
+
+.opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 1rem;
+  border: 2px solid var(--color-pink-soft);
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.opt:hover:not(:disabled) { border-color: var(--color-magenta); }
+.opt:disabled { cursor: default; color: inherit; }
+.opt[data-state="right"] { border-color: #22a06b; background: color-mix(in srgb, #22a06b 15%, transparent); }
+.opt[data-state="right"]::after { content: " ✓"; }
+.opt[data-state="wrong"] { border-color: #e5484d; background: color-mix(in srgb, #e5484d 15%, transparent); }
+.opt[data-state="wrong"]::after { content: " ✗"; }
+
+:focus-visible { outline: 2px solid var(--color-magenta); outline-offset: 2px; }

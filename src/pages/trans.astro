@@ -1,0 +1,52 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import FilterBar from "../components/FilterBar.astro";
+import { getCollection } from "astro:content";
+import { fmt } from "../lib/format";
+
+const labels = { song: "Bài hát", speech: "Phát biểu", interview: "Phỏng vấn", magazine: "Tạp chí", phoning: "Phoning" } as const;
+const files = await getCollection("trans");
+const items = files
+  .flatMap((f) => f.data.items)
+  .sort((a, b) => (b.date?.valueOf() ?? 0) - (a.date?.valueOf() ?? 0));
+const options = Object.entries(labels)
+  .filter(([k]) => items.some((i) => i.category === k))
+  .map(([value, label]) => ({ value, label }));
+---
+<Layout title="Trans | Hanni Fansite" description="Bản dịch bài hát, phát biểu, phỏng vấn, tạp chí, phoning của Hanni">
+  <PageHeader title="Trans" intro="Bản dịch tiếng Việt, luôn kèm tên người dịch và link bài gốc. Bấm vào tiêu đề để đọc." />
+
+  {items.length === 0 ? (
+    <p class="card p-8">Chưa có bản dịch nào. Thêm vào <code>src/content/trans/</code>.</p>
+  ) : (
+    <>
+      <FilterBar options={options} target="#trans-list" />
+      <ul id="trans-list" class="mt-6 space-y-4">
+        {items.map((t) => (
+          <li data-type={t.category}>
+            <details class="card p-6">
+              <summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 [&::-webkit-details-marker]:hidden">
+                <span class="chip !px-3 !py-1 text-xs">{labels[t.category]}</span>
+                <span class="text-lg font-bold">{t.title}</span>
+                {t.date && <time class="ml-auto text-xs opacity-70">{fmt(t.date)}</time>}
+              </summary>
+              <div class="mt-5 max-w-prose whitespace-pre-line leading-relaxed">{t.body}</div>
+              <div class="mt-5 space-y-1 text-xs opacity-80">
+                <p>Dịch bởi {t.translator}</p>
+                {t.sourceUrl && (
+                  <p>
+                    Bản gốc:{" "}
+                    <a href={t.sourceUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-magenta underline">
+                      {t.sourceLabel ?? "link"}
+                    </a>
+                  </p>
+                )}
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</Layout>
