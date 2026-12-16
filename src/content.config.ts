@@ -164,4 +164,22 @@ const charity = defineCollection({
   }),
 });
 
-export const collections = { career, videos, playlist, trans, quiz, projects, charity };
+const about = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/about" }),
+  schema: z.object({
+    title: z.string(),
+    profile: z.array(z.object({ label: z.string(), value: z.string() })),
+    facts: z.array(
+      z.object({
+        category: z.enum(["family", "career", "talent", "daily", "fan"]),
+        emoji: z.string(),
+        title: z.string(),
+        text: z.string(),
+        sourceUrl: z.string().url().optional(),
+        sourceLabel: z.string().optional(),
+      })
+    ),
+  }),
+});
+
+export const collections = { career, videos, playlist, trans, quiz, projects, charity, about };

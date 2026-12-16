@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Navbar from "../components/Navbar.astro"
 import Footer from "../components/Footer.astro";
 import { links } from "../lib/nav";
 interface Props { title: string; description?: string }
@@ -59,31 +60,7 @@ const { title, description = "Fansite Hanni in Vietnam" } = Astro.props;
 
 <body class="flex min-h-screen flex-col">
     <div id="glow" aria-hidden="true"></div>
-    <header class="sticky top-0 z-20 px-4 pt-4">
-      <nav class="mx-auto flex max-w-5xl items-center justify-between rounded-full bg-surface/70 px-5 py-2 shadow-sm backdrop-blur">
-        <a href="/" class="font-extrabold text-magenta">HANNI</a>
-        <div class="flex items-center gap-1">
-            <ul class="flex gap-1 text-sm">
-            {links.map((l) => (
-                <li>
-                <a href={l.href} class="rounded-full px-3 py-1.5 hover:bg-pink-soft">
-                    {l.label}
-                </a>
-                </li>
-            ))}
-            </ul>
-            <button
-            id="theme-toggle"
-            type="button"
-            aria-label="Đổi giao diện sáng/tối"
-            class="ml-2 grid h-9 w-9 place-items-center rounded-full hover:bg-pink-soft"
-            >
-            <span class="dark-hide">🌙</span>
-            <span class="light-hide">☀️</span>
-            </button>
-        </div>
-        </nav>
-    </header>
+    <Navbar />
 
     <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
       <slot />

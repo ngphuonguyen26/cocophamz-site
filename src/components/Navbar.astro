@@ -1,0 +1,71 @@
+---
+import { links } from "../lib/nav";
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
+const linkClass =
+  "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 hover:bg-pink-soft aria-[current=page]:bg-pink-soft aria-[current=page]:font-bold";
+---
+<header class="sticky top-0 z-20 px-4 pt-4">
+  <nav class="relative mx-auto max-w-5xl" aria-label="Main">
+    <div class="flex items-center justify-between rounded-full bg-surface/70 px-5 py-2 shadow-sm backdrop-blur">
+      <a href="/" class="font-display text-xl font-extrabold text-magenta">HANNI</a>
+
+      <div class="flex items-center gap-1">
+        <ul class="hidden gap-1 text-sm lg:flex">
+          {links.map((l) => (
+            <li><a href={l.href} aria-current={isActive(l.href) ? "page" : undefined} class={linkClass}>{l.label}</a></li>
+          ))}
+        </ul>
+
+        <button id="theme-toggle" type="button" aria-label="Toggle light/dark theme"
+          class="ml-2 grid h-9 w-9 place-items-center rounded-full hover:bg-pink-soft">
+          <span class="dark-hide">🌙</span>
+          <span class="light-hide">☀️</span>
+        </button>
+
+        <button id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"
+          class="grid h-9 w-9 place-items-center rounded-full hover:bg-pink-soft lg:hidden">
+          <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </div>
+
+    <ul id="mobile-menu" hidden class="absolute inset-x-0 top-full mt-2 space-y-1 rounded-3xl bg-surface p-3 shadow-lg lg:hidden">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} aria-current={isActive(l.href) ? "page" : undefined}
+            class="block rounded-2xl px-4 py-3 font-semibold hover:bg-pink-soft aria-[current=page]:bg-pink-soft aria-[current=page]:text-magenta">
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .menu-icon { display: grid; gap: 4px; width: 18px; }
+  .menu-icon span { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: transform 0.2s, opacity 0.2s; }
+  [aria-expanded="true"] .menu-icon span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  [aria-expanded="true"] .menu-icon span:nth-child(2) { opacity: 0; }
+  [aria-expanded="true"] .menu-icon span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+</style>
+
+<script>
+  const btn = document.getElementById("menu-toggle");
+  const menu = document.getElementById("mobile-menu");
+  if (btn && menu) {
+    const set = (open: boolean) => {
+      btn.setAttribute("aria-expanded", String(open));
+      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      menu.hidden = !open;
+    };
+    btn.addEventListener("click", () => set(menu.hasAttribute("hidden")));
+    menu.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("a")) set(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    document.addEventListener("click", (e) => {
+      if (!menu.hidden && !(e.target as HTMLElement).closest("nav")) set(false);
+    });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => { if (e.matches) set(false); });
+  }
+</script>
